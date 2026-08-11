@@ -1,10 +1,10 @@
 ﻿# 栈帧机制实测：技术帖配套仓库
 
-这个仓库是栈帧、调用约定、递归爆栈与显式栈改写这篇技术帖的配套代码。它不做概念罗列，而是用几组很小的 C 程序，把函数调用时的 `rsp/rbp` 变化、返回地址、递归深度成本、链状树 DFS 爆栈、x86-64 栈对齐等问题落到可复现的数据和反汇编证据上。
+这个仓库是栈帧、调用约定、递归爆栈与显式栈改写这篇技术帖的配套代码。它不做概念罗列，而是用几组很小的 C 程序，把函数调用时的 `rsp/rbp` 变化、返回地址、递归深度成本、链状树 DFS 爆栈、x86-64 栈对齐等问题落到可复现的数据、反汇编和结果图上。
 
 核心问题只有一个：递归和函数调用到底在运行时留下了什么状态，这些状态什么时候会成为性能或稳定性边界。
 
-![核心实测结论](reports/images/research_findings.svg)
+![四个实验的核心结果数据](reports/figures/four_experiment_results.svg)
 
 ## 实测环境
 
@@ -30,33 +30,48 @@
 | 强制对齐能从序言中看出来 | `force_align_arg_pointer` 生成 `and rsp, 0xfffffffffffffff0` | 编译器会在函数入口修复不可信的栈对齐状态 |
 | 调用树不等于当前调用栈 | `fib(4)` 断在 `fib(1)` 时路径为 `fib(1) <- fib(3) <- fib(4) <- main` | 已返回的递归节点不会继续存在于当前栈上 |
 
-## 图解结论
+## 结果数据图
 
-### 1. 递归栈帧链
+### 1. `fact64` 递归帧地址下降
 
-![fact64 栈帧增长](reports/images/stack_growth.svg)
+![fact64 递归帧地址下降](reports/figures/exp1_stack_frame_growth.svg)
 
 `fact64(3)` 的三层调用显示了稳定的帧间距：`rbp` 和 `rsp` 每层减少 48 B。相同递归调用点产生相同返回地址，因此返回地址可以直接用于反推控制流从哪里回来。
 
-### 2. 递归 DFS 与显式栈 DFS
+### 2. 递归 DFS 与显式栈 DFS 的空间边界
 
-![DFS 内存成本](reports/images/dfs_memory.svg)
+![递归 DFS 与显式栈 DFS 的空间边界](reports/figures/exp2_dfs_memory_boundary.svg)
 
 链状二叉树把 DFS 深度推到节点数量级。递归版把每层状态交给线程栈，当前构建下近似 95.98 B/层；显式栈版只保存待访问节点指针，深度 100000 在 1 MB 系统栈限制下仍能跑完。
 
-### 3. x86-64 栈对齐
+### 3. x86-64 ABI 对齐与强制对齐成本
 
-![AMD64 栈对齐](reports/images/abi_alignment.svg)
+![x86-64 ABI 对齐与强制对齐成本](reports/figures/exp3_alignment_and_cycles.svg)
 
 System V AMD64 ABI 的重点是“调用前 16 字节对齐”，而不是“被调用函数原始入口 16 字节对齐”。`call` 写入 8 字节返回地址后，被调用函数原始入口通常满足 `%rsp & 0xf = 0x8`；函数序言再恢复局部对象和后续调用所需的对齐状态。
 
-### 4. 调用树与当前调用栈
+### 4. `fib(4)` 当前调用路径
 
-![fib 调用树与当前栈](reports/images/fib_stack_tree.svg)
+![fib 当前调用路径](reports/figures/exp4_fib_live_stack.svg)
 
 `fib(4)` 的完整调用树包含已经返回和即将执行的节点；GDB 的 `bt` 只展示当前尚未返回的一条路径。这也是分析递归时最容易混淆的点：总调用次数和瞬时栈深度不是一回事。
 
-## 复现命令
+## 图和数据如何生成
+
+绘图数据在 `reports/data/`，绘图脚本在 `scripts/generate_result_figures.py`。
+
+```bash
+python scripts/generate_result_figures.py
+```
+
+脚本会为每张图导出：
+
+- `png`：技术帖直接引用
+- `svg`：GitHub README 和网页引用
+- `pdf`：排版或打印备用
+- `_grayscale.png`：灰度预览，检查颜色在无彩色情况下是否仍可区分
+
+## 复现实验命令
 
 编译 64 位目标：
 
@@ -117,15 +132,14 @@ stack_frame_lab/
     exp3_alignment/src/alignment.c
     exp4_fibonacci/src/fib.c
   scripts/
-    exp1_fact32.gdb
+    generate_result_figures.py
     exp1_fact64_measure.gdb
-    exp3_alignment.gdb
     exp3_entry_measure.gdb
-    exp4_fib32.gdb
     exp4_fib64_measure.gdb
     run_exp2_stack_limit.sh
   reports/
-    images/*.svg
+    data/*.csv
+    figures/*.{png,svg,pdf}
     exp*_report.md
 ```
 
@@ -133,4 +147,4 @@ stack_frame_lab/
 
 - `misalign` 不一定在每台机器上崩溃，需要结合 `objdump -d -Mintel bin/alignment64` 看实际访存地址是否仍然对齐。
 - `bin/` 只保留 `.gitkeep`，可执行文件由本地 `make` 生成。
-- `reports/` 中保留了每个小实验的单独记录，README 只放技术帖需要引用的主线结论。
+

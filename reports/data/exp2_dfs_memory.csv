@@ -1,0 +1,4 @@
+mode,stack_limit_kb,depth,status,frame_span_bytes,bytes_per_level,visit_count,bytes_per_state
+recursive,1024,5000,completed,479904,95.98,13178200,95.98
+recursive,1024,20000,segfault,,,,
+iterative,1024,100000,completed,,,5000050000,8

@@ -1,0 +1,4 @@
+frame,function,n,rbp_hex,rsp_hex,ret_hex,rbp_offset_bytes,rsp_offset_bytes
+0,fib,1,0x7fffffffe200,0x7fffffffe1e0,0x4011af,96,96
+1,fib,3,0x7fffffffe230,0x7fffffffe210,0x40119f,48,48
+2,fib,4,0x7fffffffe260,0x7fffffffe240,0x401218,0,0

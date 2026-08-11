@@ -1,0 +1,4 @@
+variant,rounds,cycles,cycles_per_call,status
+normal,1000000,6585893,6.59,returned
+force_align_arg_pointer,1000000,6564490,6.56,returned
+misalign,,,,returned_without_crash
