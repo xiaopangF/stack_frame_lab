@@ -1,0 +1,36 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="520" viewBox="0 0 1160 520" role="img" aria-label="System V AMD64 stack alignment">
+  <defs><style>text{font-family:Inter,Segoe UI,Arial,"Microsoft YaHei",sans-serif;fill:#172033}.title{font-size:30px;font-weight:780}.sub{font-size:16px;fill:#596579}.h{font-size:18px;font-weight:760}.mono{font-family:"Cascadia Mono",Consolas,monospace;font-size:15px}.small{font-size:14px;fill:#667085}.box{fill:#fff;stroke:#d8e0eb;stroke-width:1.2}.blue{fill:#dbeafe}.violet{fill:#ede9fe}.green{fill:#dcfce7}.arrow{stroke:#2563eb;stroke-width:3;fill:none;marker-end:url(#arr)}</style><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/></marker></defs>
+  <rect width="1160" height="520" fill="#f8fafc"/>
+  <text x="44" y="55" class="title">结论 C：x86-64 函数入口的 8 字节偏移来自返回地址压栈</text>
+  <text x="44" y="86" class="sub">System V AMD64 ABI 要求调用前 16 字节对齐；call 写入返回地址后，callee 原始入口 rsp 低 4 位变为 0x8。</text>
+
+  <rect x="70" y="145" width="270" height="230" rx="8" class="box"/>
+  <rect x="100" y="195" width="210" height="54" rx="6" class="blue"/>
+  <text x="116" y="228" class="h">caller stack</text>
+  <text x="100" y="285" class="mono">call 前</text>
+  <text x="100" y="318" class="mono">rsp &amp; 0xf = 0x0</text>
+
+  <path d="M365 260 L470 260" class="arrow"/>
+  <text x="385" y="238" class="small">call</text>
+
+  <rect x="500" y="145" width="270" height="230" rx="8" class="box"/>
+  <rect x="530" y="175" width="210" height="54" rx="6" class="violet"/>
+  <text x="552" y="208" class="h">return address</text>
+  <rect x="530" y="235" width="210" height="54" rx="6" class="blue"/>
+  <text x="546" y="268" class="h">caller stack</text>
+  <text x="530" y="318" class="mono">callee 入口</text>
+  <text x="530" y="350" class="mono">rsp &amp; 0xf = 0x8</text>
+
+  <path d="M795 260 L900 260" class="arrow"/>
+  <text x="812" y="238" class="small">prologue</text>
+
+  <rect x="930" y="145" width="180" height="230" rx="8" class="box"/>
+  <rect x="958" y="188" width="124" height="52" rx="6" class="green"/>
+  <text x="981" y="220" class="h">aligned</text>
+  <text x="955" y="285" class="mono">函数体内</text>
+  <text x="955" y="318" class="mono">rsp &amp; 0xf = 0x0</text>
+  <text x="955" y="350" class="small">实测 probe 输出</text>
+
+  <rect x="280" y="418" width="600" height="50" rx="8" fill="#172033"/>
+  <text x="318" y="450" class="mono" fill="#fff">force_align_arg_pointer: and rsp, 0xfffffffffffffff0</text>
+</svg>

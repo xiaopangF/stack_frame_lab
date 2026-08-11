@@ -1,0 +1,41 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="540" viewBox="0 0 1160 540" role="img" aria-label="Research findings overview">
+  <defs>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,"Microsoft YaHei",sans-serif;fill:#172033} .title{font-size:34px;font-weight:780}.sub{font-size:17px;fill:#526070}.h{font-size:20px;font-weight:760}.num{font-size:36px;font-weight:800}.small{font-size:15px;fill:#566274}.mono{font-family:"Cascadia Mono",Consolas,monospace;font-size:16px}.card{fill:#fff;stroke:#d9e0ea;stroke-width:1.2}.pill{font-size:13px;font-weight:700;fill:#fff}.muted{fill:#8a95a5}
+    </style>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6f8fb"/><stop offset="1" stop-color="#eef7f4"/></linearGradient>
+  </defs>
+  <rect width="1160" height="540" fill="url(#top)"/>
+  <text x="44" y="58" class="title">Stack Frame Lab：核心实测结论</text>
+  <text x="44" y="91" class="sub">C + GCC + GDB 复现实测：函数栈帧、递归深度、显式栈、x86-64 ABI 对齐</text>
+
+  <rect x="44" y="124" width="250" height="160" rx="8" class="card"/>
+  <circle cx="72" cy="154" r="12" fill="#2563eb"/><text x="94" y="161" class="h">递归帧增长</text>
+  <text x="68" y="210" class="num" fill="#2563eb">48 B</text>
+  <text x="68" y="238" class="small">fact64 每深入一层</text>
+  <text x="68" y="263" class="mono">rbp/rsp -= 0x30</text>
+
+  <rect x="322" y="124" width="250" height="160" rx="8" class="card"/>
+  <circle cx="350" cy="154" r="12" fill="#dc2626"/><text x="372" y="161" class="h">递归 DFS 成本</text>
+  <text x="346" y="210" class="num" fill="#dc2626">95.98 B</text>
+  <text x="346" y="238" class="small">链状树每层近似系统栈开销</text>
+  <text x="346" y="263" class="mono">5000 levels → 479904 B</text>
+
+  <rect x="600" y="124" width="250" height="160" rx="8" class="card"/>
+  <circle cx="628" cy="154" r="12" fill="#059669"/><text x="650" y="161" class="h">显式栈稳定性</text>
+  <text x="624" y="210" class="num" fill="#059669">100000</text>
+  <text x="624" y="238" class="small">1 MB 系统栈限制下迭代通过</text>
+  <text x="624" y="263" class="mono">Node* stack on heap</text>
+
+  <rect x="878" y="124" width="238" height="160" rx="8" class="card"/>
+  <circle cx="906" cy="154" r="12" fill="#7c3aed"/><text x="928" y="161" class="h">ABI 入口对齐</text>
+  <text x="902" y="210" class="num" fill="#7c3aed">0x8</text>
+  <text x="902" y="238" class="small">函数原始入口 rsp 低 4 位</text>
+  <text x="902" y="263" class="mono">call pushes return addr</text>
+
+  <rect x="44" y="322" width="1072" height="150" rx="8" fill="#172033"/>
+  <text x="76" y="363" class="h" fill="#fff">一句话结论</text>
+  <text x="76" y="403" class="sub" fill="#d9e3f0">递归把遍历状态隐式压入线程栈；深度输入会把函数调用元数据放大为线性空间风险。</text>
+  <text x="76" y="438" class="sub" fill="#d9e3f0">显式栈把状态迁移到堆上，使内存上限更可控；ABI 对齐决定了底层 SIMD 访问的正确性边界。</text>
+  <rect x="866" y="350" width="206" height="42" rx="21" fill="#2563eb"/><text x="899" y="377" class="pill">measured, reproducible</text>
+</svg>

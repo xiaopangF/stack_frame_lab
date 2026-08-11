@@ -1,0 +1,25 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="520" viewBox="0 0 1160 520" role="img" aria-label="Fibonacci call tree versus current stack">
+  <defs><style>text{font-family:Inter,Segoe UI,Arial,"Microsoft YaHei",sans-serif;fill:#172033}.title{font-size:30px;font-weight:780}.sub{font-size:16px;fill:#596579}.h{font-size:18px;font-weight:760}.mono{font-family:"Cascadia Mono",Consolas,monospace;font-size:14px}.small{font-size:14px;fill:#667085}.node{fill:#fff;stroke:#cfd8e3;stroke-width:1.2}.active{fill:#dcfce7;stroke:#16a34a;stroke-width:2}.done{fill:#f1f5f9;stroke:#cbd5e1}.line{stroke:#98a2b3;stroke-width:2}.stack{fill:#fff;stroke:#d8e0eb;stroke-width:1.2}.ret{fill:#eff6ff}</style></defs>
+  <rect width="1160" height="520" fill="#fbfcfe"/>
+  <text x="44" y="55" class="title">结论 D：调用树不等于当前调用栈</text>
+  <text x="44" y="86" class="sub">fib(4) 的完整调用树包含 5 个节点；GDB backtrace 只保留当前尚未返回的路径。</text>
+
+  <text x="120" y="138" class="h">完整调用树</text>
+  <line x1="240" y1="180" x2="160" y2="250" class="line"/>
+  <line x1="240" y1="180" x2="330" y2="250" class="line"/>
+  <line x1="160" y1="290" x2="100" y2="360" class="line"/>
+  <line x1="160" y1="290" x2="220" y2="360" class="line"/>
+  <rect x="195" y="145" width="90" height="46" rx="8" class="active"/><text x="216" y="174" class="h">fib(4)</text>
+  <rect x="115" y="250" width="90" height="46" rx="8" class="active"/><text x="136" y="279" class="h">fib(3)</text>
+  <rect x="285" y="250" width="90" height="46" rx="8" class="done"/><text x="306" y="279" class="h">fib(2)</text>
+  <rect x="55" y="360" width="90" height="46" rx="8" class="done"/><text x="76" y="389" class="h">fib(2)</text>
+  <rect x="175" y="360" width="90" height="46" rx="8" class="active"/><text x="196" y="389" class="h">fib(1)</text>
+
+  <text x="610" y="138" class="h">断在 fib(1) 时的当前栈</text>
+  <rect x="610" y="165" width="430" height="58" rx="8" class="stack"/><text x="638" y="201" class="h">main</text><text x="850" y="201" class="small">caller</text>
+  <rect x="610" y="230" width="430" height="58" rx="8" class="stack"/><text x="638" y="266" class="h">fib(4)</text><text x="790" y="266" class="mono">rbp=0x7fffffffe260</text>
+  <rect x="610" y="295" width="430" height="58" rx="8" class="stack"/><text x="638" y="331" class="h">fib(3)</text><text x="790" y="331" class="mono">rbp=0x7fffffffe230</text>
+  <rect x="610" y="360" width="430" height="58" rx="8" class="ret" stroke="#bfdbfe"/><text x="638" y="396" class="h">fib(1)</text><text x="790" y="396" class="mono">rbp=0x7fffffffe200</text>
+
+  <text x="610" y="455" class="mono">current path: fib(1) ← fib(3) ← fib(4) ← main</text>
+</svg>
