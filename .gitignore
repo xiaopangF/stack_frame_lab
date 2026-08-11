@@ -1,0 +1,17 @@
+# Build outputs
+bin/*
+!bin/.gitkeep
+**/obj/*
+!**/obj/.gitkeep
+
+# Runtime/debug artifacts
+core
+core.*
+*.core
+*.log
+
+# Editor/OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
